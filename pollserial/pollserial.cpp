@@ -115,11 +115,7 @@ int pollserial::read() {
 		return -1;
 	else {
 		uint8_t c = rxbuffer.buffer[rxbuffer.tail];
-		//tail = (tail + 1) & 63;
-		if (rxbuffer.tail == BUFFER_SIZE)
-			rxbuffer.tail = 0;
-		else
-			rxbuffer.tail++;
+		rxbuffer.tail = (rxbuffer.tail + 1) & (BUFFER_SIZE - 1);
 		return c;
 	}
 }
@@ -128,7 +124,7 @@ void pollserial::flush() {
 	rxbuffer.head = rxbuffer.tail;
 }
 
-void pollserial::write(uint8_t c) {
+size_t pollserial::write(uint8_t c) {
 #if defined ( UDR0 )
 	while (!((UCSR0A) & _BV(UDRE0)));
 	UDR0 = c;
@@ -136,4 +132,5 @@ void pollserial::write(uint8_t c) {
 	while (!((UCSRA) & _BV(UDRE)));
 	UDR = c;
 #endif
+	return 1;
 }
